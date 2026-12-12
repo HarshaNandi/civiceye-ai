@@ -1,52 +1,32 @@
-# CivicEye AI — MERN Edition
+# CivicEye AI — Local JSON Edition
 
-Full-stack civic issue reporting application built with MongoDB, Express, React, and Node.js.
+Civic issue reporting website using React, Express and Node.js. **No MongoDB required.**
 
-## Getting started
+## Run locally
 
-You need Node.js 20+, npm, and a running local MongoDB instance or a MongoDB Atlas URI.
+Requires Node.js 20+.
 
-### Backend
+Backend (PowerShell):
 
-```bash
+```powershell
 cd server
-cp .env.example .env
 npm install
+Copy-Item .env.example .env
 npm run dev
 ```
 
-On Windows PowerShell use `Copy-Item .env.example .env`. Set `JWT_SECRET` (24+ characters) and `MONGO_URI` in `server/.env`.
+Frontend in another terminal (from project root):
 
-### Frontend
-
-```bash
+```powershell
 cd client
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173. API health endpoint: http://localhost:5000/api/health.
+Open http://localhost:5173. Backend health: http://localhost:5000/api/health.
 
-## Features
+Users and reports persist in `server/data/civiceye.json`; uploaded images in `server/uploads/`. Both are gitignored. Register to submit reports. AI image analysis requires an optional OpenAI API key; without it, analysis is a description-only keyword demo.
 
-- Citizen registration and login using JWT and bcrypt
-- Civic issue reports with photos, coordinates, categories and priority
-- OpenStreetMap / Leaflet issue map
-- Public issue feed, filtering and status history
-- Admin status workflow
-- Optional OpenAI vision analysis with clearly labeled description-based demo fallback
+## Limitations
 
-## Admin account (local development only)
-
-Register as a citizen, then use `mongosh` to update the test user role:
-
-```javascript
-use civiceye
-db.users.updateOne({email:'admin@example.com'}, {$set:{role:'admin'}})
-```
-
-Sign out and back in to refresh your role. Do not expose admin selection at registration.
-
-## Production considerations
-
-This is a starter application, not a production municipal service. The app does not directly submit issues to government agencies. Uploaded images and report coordinates are publicly accessible. Add moderation, consent, privacy protections, rate limiting, persistent image storage, validation, audit logs and testing before deployment.
+Local JSON storage is for single-user development and demos only, not concurrent production traffic. No municipal integrations exist. Uploaded images and issue locations are publicly accessible. Before production, add a real database, consent/privacy protections, moderation, security review, and automated tests.
