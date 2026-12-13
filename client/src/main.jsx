@@ -8,14 +8,21 @@ L.Icon.Default.mergeOptions({iconRetinaUrl:'https://unpkg.com/leaflet@1.9.4/dist
 const categories=['Pothole','Garbage','Waterlogging','Streetlight','Road Damage','Other'];
 const statuses=['Reported','In Review','In Progress','Resolved'];
 const initial={title:'',description:'',category:'Other',severity:'Low',lat:22.5726,lng:88.3639,address:''};
+const API_BASE=(import.meta.env.VITE_API_BASE_URL||'').replace(/\/$/,'');
 async function api(path,options={}){
  const token=localStorage.getItem('ce_token');
  const headers={...(token?{Authorization:'Bearer '+token}:{}),...(options.body instanceof FormData?{}:{'Content-Type':'application/json'}),...options.headers};
- const response=await fetch('/api'+path,{...options,headers});
- const raw=await response.text();let data;try{data=raw?JSON.parse(raw):null}catch{throw Error('API returned invalid JSON. Check the backend terminal.')}if(data===null)throw Error('API returned an empty response. Check the backend at localhost:5000/api/health.');
- if(!response.ok)throw Error(data.error||'Request failed');
+ let response;
+ try{response=await fetch(API_BASE+'/api'+path,{...options,headers})}
+ catch{throw Error('Cannot connect to CivicEye backend. Start the server on port 5000, then restart Vite.')}
+ const raw=await response.text();
+ let data=null;
+ if(raw.trim()){try{data=JSON.parse(raw)}catch{throw Error('API returned non-JSON content (HTTP '+response.status+'). Check the server and Vite proxy.');}}
+ if(!response.ok)throw Error(data?.error||'API request failed (HTTP '+response.status+'). Check the backend terminal.');
+ if(data===null)throw Error('API returned an empty response (HTTP '+response.status+'). Restart both servers and check /api/health.');
  return data;
 }
+
 function PickPoint({onPick}){useMapEvents({click:e=>onPick({lat:e.latlng.lat,lng:e.latlng.lng})});return null}
 function IssueList({items}){return items.length?<div className="issue-list">{items.map(issue=><article key={issue._id} className="issue">
  <div className="symbol">{issue.category==='Garbage'?'🗑️':issue.category==='Waterlogging'?'🌧️':issue.category==='Streetlight'?'💡':'📍'}</div>
