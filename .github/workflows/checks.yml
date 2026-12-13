@@ -1,0 +1,24 @@
+name: CivicEye checks
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Backend install
+        working-directory: server
+        run: npm install --no-audit --no-fund
+      - name: Backend syntax check
+        working-directory: server
+        run: node --check src/index.js
+      - name: Frontend install
+        working-directory: client
+        run: npm install --no-audit --no-fund
+      - name: Frontend production build
+        working-directory: client
+        run: npm run build
