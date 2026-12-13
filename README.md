@@ -1,13 +1,10 @@
-# CivicEye AI — Local JSON Edition
+# CivicEye AI — Hackathon Core
 
-Civic issue reporting website using React, Express and Node.js. **No MongoDB required.**
+React + Express civic issue reporting, local JSON storage (**no MongoDB**).
 
-## Run locally
+## Start
 
-Requires Node.js 20+.
-
-Backend (PowerShell):
-
+Backend:
 ```powershell
 cd server
 npm install
@@ -15,18 +12,25 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Frontend in another terminal (from project root):
-
+Frontend in another terminal:
 ```powershell
 cd client
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Backend health: http://localhost:5000/api/health.
+Open http://127.0.0.1:5173. Check backend at http://127.0.0.1:5000/api/health and Vite proxy at http://127.0.0.1:5173/api/health.
 
-Users and reports persist in `server/data/civiceye.json`; uploaded images in `server/uploads/`. Both are gitignored. Register to submit reports. AI image analysis requires an optional OpenAI API key; without it, analysis is a description-only keyword demo.
+## Hackathon features
+
+- Citizen accounts and photo-supported civic reports.
+- AI image inspection **only when OPENAI_API_KEY is configured**; otherwise description-based keyword demo.
+- Interactive issue map with toggleable severity-weighted hotspot circles (not a predictive model).
+- Similar nearby report warnings based on text overlap and geographic distance.
+- Explainable civic priority scores and analytics.
+- Municipal command center with department suggestions and status tracking (administrator role required for changes).
+- JSON persistence under `server/data/` and local image uploads.
 
 ## Limitations
 
-Local JSON storage is for single-user development and demos only, not concurrent production traffic. No municipal integrations exist. Uploaded images and issue locations are publicly accessible. Before production, add a real database, consent/privacy protections, moderation, security review, and automated tests.
+This is a prototype. No actual government integration, predictive machine learning, or verified repair completion. The local JSON store is not suitable for multi-user production traffic. Public report photos and locations require moderation, privacy review, and appropriate consent before deployment. Run `npm audit` and resolve dependencies before production.
